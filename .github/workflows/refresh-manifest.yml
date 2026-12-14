@@ -1,0 +1,40 @@
+name: refresh-manifest
+
+# Keeps skills-manifest.json pointed at the current dotnet/skills main, so the
+# plugin can follow upstream without a new npm release. The manifest carries a
+# commit, byte count, and SHA-256; the runtime verifies every download against
+# them. Nothing is committed while the upstream commit is unchanged.
+
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-manifest
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Regenerate the manifest from dotnet/skills
+        run: node scripts/manifest-ci.mjs
+      - name: Commit when the upstream commit moved
+        run: |
+          if git diff --quiet -- skills-manifest.json; then
+            echo "no upstream change"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add skills-manifest.json
+          git commit -m "chore: refresh skills manifest"
+          git push

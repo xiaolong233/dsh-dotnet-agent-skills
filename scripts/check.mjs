@@ -3,7 +3,7 @@
 // `node --check` cannot be trusted for ESM here, and importing is also the
 // cheapest smoke test that the subpath entries exist.
 
-import { readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -44,6 +44,15 @@ if (!pkg.exports?.['./client']) failures.push('package.json: missing the ./clien
 if (!pkg.dsh?.client) failures.push('package.json: missing the dsh.client manifest')
 if (pkg.exports?.['.'] !== './lib/ui-host.js') failures.push('package.json: the root export must be the host plugin')
 if (pkg.exports?.['.'] !== pkg.main) failures.push('package.json: main and the root export must agree')
+
+if (existsSync(join(root, 'skills-manifest.json'))) {
+  try {
+    const { parseManifest } = await import(pathToFileURL(join(root, 'lib/manifest.js')).href)
+    parseManifest(JSON.parse(readFileSync(join(root, 'skills-manifest.json'), 'utf8')))
+  } catch (error) {
+    failures.push(`skills-manifest.json: ${error instanceof Error ? error.message : String(error)}`)
+  }
+}
 for (const group of GROUPS) {
   if (!pkg.exports?.[`./${group.id}`]) failures.push(`package.json: missing export for ${group.id}`)
   if (!pkg.exports?.[`./${group.id}/icon`]) failures.push(`package.json: missing icon export for ${group.id}`)

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { statusHandler, retryHandler } from '../lib/ui-host.js'
+import { statusHandler, retryHandler, updateHandler } from '../lib/ui-host.js'
 
 function fakeResponse() {
   return {
@@ -102,5 +102,29 @@ test('retry handler rejects a cross-site request', async () => {
     }),
     response,
   )
+  assert.equal(response.statusCode, 403)
+})
+
+test('update handler checks the manifest for a trusted request', async () => {
+  const response = fakeResponse()
+  await updateHandler()(
+    fakeRequest({
+      method: 'POST',
+      headers: {
+        host: '127.0.0.1:59844',
+        origin: 'http://127.0.0.1:59844',
+        'sec-fetch-site': 'same-origin',
+        'x-dsh-dotnet-agent-skills': '1',
+      },
+    }),
+    response,
+  )
+  assert.equal(response.statusCode, 200)
+  assert.deepEqual(JSON.parse(response.body), { ok: true, result: { result: 'no-source' } })
+})
+
+test('update handler rejects a request without the action header', async () => {
+  const response = fakeResponse()
+  await updateHandler()(fakeRequest({ method: 'POST', headers: { host: '127.0.0.1:59844' } }), response)
   assert.equal(response.statusCode, 403)
 })

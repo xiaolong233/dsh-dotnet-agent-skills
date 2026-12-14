@@ -6,6 +6,7 @@ window.__ModuleLoader__.load({
     const PACKAGE_NAME = 'dsh-dotnet-agent-skills'
     const STATUS_URL = '/api/dsh-dotnet-agent-skills/status'
     const RETRY_URL = '/api/dsh-dotnet-agent-skills/retry'
+    const UPDATE_URL = '/api/dsh-dotnet-agent-skills/update'
 
     const EN = {
       title: 'Skill groups',
@@ -24,6 +25,11 @@ window.__ModuleLoader__.load({
       notDownloaded: 'not downloaded yet',
       retry: 'Retry download',
       retrying: 'Retrying…',
+      update: 'Check for updates',
+      updating: 'Checking…',
+      source: 'Source',
+      bundled: 'bundled pin',
+      manifest: 'manifest',
       loading: 'Reading status…',
       unreachable: 'Cannot read the status endpoint.',
       hint: 'The switches below add or remove a group’s skills. Prefer switching between sessions.',
@@ -46,6 +52,11 @@ window.__ModuleLoader__.load({
       notDownloaded: '尚未下载',
       retry: '重试下载',
       retrying: '正在重试…',
+      update: '检查上游更新',
+      updating: '检查中…',
+      source: '来源',
+      bundled: '随包钉住',
+      manifest: '清单',
       loading: '正在读取状态…',
       unreachable: '无法读取状态接口。',
       hint: '下方开关用于添加或移除分组技能，建议跨会话切换。',
@@ -118,6 +129,7 @@ window.__ModuleLoader__.load({
       const t = props.t
       const snapshot = useStatus()
       const [retrying, setRetrying] = React.useState(false)
+      const [updating, setUpdating] = React.useState(false)
       const data = snapshot.data
       const install = data?.install ?? null
       const state = install?.state ?? (data ? 'idle' : 'loading')
@@ -135,6 +147,22 @@ window.__ModuleLoader__.load({
           // The next poll picks up whatever happened.
         } finally {
           setTimeout(() => setRetrying(false), 1500)
+        }
+      }
+
+      async function update() {
+        setUpdating(true)
+        try {
+          await fetch(UPDATE_URL, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'content-type': 'application/json', 'x-dsh-dotnet-agent-skills': '1' },
+            body: '{}',
+          })
+        } catch {
+          // The next poll picks up whatever happened.
+        } finally {
+          setTimeout(() => setUpdating(false), 1500)
         }
       }
 
@@ -186,6 +214,11 @@ window.__ModuleLoader__.load({
           { style: { display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 12, color: 'var(--dsw-alias-label-secondary)' } },
           h('span', null, `${t('pin')}: `, h('code', null, String(data.pin?.commit ?? '').slice(0, 12))),
           h('span', null, `${data.pin?.files ?? '?'} ${t('files')} · ${formatBytes(data.pin?.bytes)}`),
+          h(
+            'span',
+            null,
+            `${t('source')}: ${install?.origin === 'manifest' ? t('manifest') : install?.origin === 'external' ? 'external' : t('bundled')}`,
+          ),
           h(
             'span',
             { style: { wordBreak: 'break-all' } },
@@ -247,6 +280,24 @@ window.__ModuleLoader__.load({
               },
             },
             retrying ? t('retrying') : t('retry'),
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              onClick: update,
+              disabled: updating,
+              style: {
+                border: '1px solid var(--dsw-alias-border-l2)',
+                background: 'var(--dsw-alias-bg-layer-1)',
+                color: 'var(--dsw-alias-label-primary)',
+                borderRadius: 6,
+                padding: '4px 10px',
+                cursor: updating ? 'default' : 'pointer',
+                fontSize: 12,
+              },
+            },
+            updating ? t('updating') : t('update'),
           ),
           h('span', { style: { fontSize: 12, color: 'var(--dsw-alias-label-secondary)' } }, t('hint')),
         ),

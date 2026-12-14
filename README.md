@@ -49,10 +49,39 @@ A disabled group registers no skill provider, so its skills disappear from the s
 - The first row to load starts one download for all rows. A row disabled later does not trigger
   another download.
 - A failed download leaves the catalog empty and logs a warning; the harness keeps working.
-  `/dotnet-skills` reports the state and `/dotnet-skills refresh` retries.
+  `/dotnet-skills` reports the state, `/dotnet-skills update` checks the manifest, and
+  `/dotnet-skills refresh` retries a failed download.
 - **Plugin page panel.** The bundle's page under **Plugins** shows a *Skill groups* panel: the
   pinned commit, the cache directory, the download state, the enabled groups with their skill
   counts, and a retry button. The group switches stay right below it.
+
+## Rolling updates without a release
+
+The bundled `pin.json` is the offline baseline. To follow upstream without publishing a new package
+version, point a row at a manifest and let the scheduled workflow keep it current:
+
+1. This repository ships `skills-manifest.json` carrying the upstream commit, byte count, file
+   count, and SHA-256.
+2. [`.github/workflows/refresh-manifest.yml`](<.github/workflows/refresh-manifest.yml>) runs daily
+   (and on demand), regenerates that file from `dotnet/skills` main, and commits only when the
+   upstream commit or digest changed.
+3. A row with `config.source.manifestUrl` checks the manifest in the background. A newer commit is
+   downloaded, verified against the manifest's digest, published to its own cache directory, and
+   swapped in with one catalog refresh. A failed or malformed check keeps the current commit and
+   reports the error in `/dotnet-skills`.
+
+```yaml
+- id: dotnet-skills-dotnet
+  name: 'dsh-dotnet-agent-skills/dotnet'
+  config:
+    source:
+      manifestUrl: https://raw.githubusercontent.com/OWNER/dsh-dotnet-agent-skills/main/skills-manifest.json
+      checkIntervalMs: 21600000
+```
+
+`/dotnet-skills update` forces a check; `/dotnet-skills` shows the active source and commit. The
+manifest's digest is what keeps this safe: trusting the channel means trusting the repository that
+publishes it, not the network path.
 
 ## Configuration
 
@@ -64,6 +93,8 @@ Every row accepts these keys in `cordis.patch.yml`:
 | `maxDescriptionChars` | `500` | Cap for each catalog description (3–4000) |
 | `mode` | `skills` | `index` registers one group skill whose body indexes the members |
 | `skillsDir` | — | Read an already downloaded directory instead of downloading |
+| `source.manifestUrl` | — | A `skills-manifest.json` URL to follow upstream without a new release |
+| `source.checkIntervalMs` | `21600000` | Minimum gap between manifest checks (1 minute to 30 days) |
 | `source.mirrors` | `[]` | Archive prefixes tried before `https://codeload.github.com` |
 | `source.timeoutMs` | `120000` | Download timeout |
 | `source.maxArchiveBytes` | `33554432` | Compressed archive limit |
@@ -105,6 +136,7 @@ writes `pin.json`; commit it with the version bump. The downloader verifies what
 | `npm test` | Unit tests for the frontmatter parser, digest, provider, command, panel routes, and client registration; `test/live-cache.test.mjs` also runs against this machine's downloaded cache and skips when there is none |
 | `node scripts/generate.mjs` | Regenerates the group entries, locales, and icons after editing `lib/groups.js` |
 | `node scripts/pin.mjs --commit main` | Re-pins `dotnet/skills` |
+| `node scripts/manifest-ci.mjs` | Regenerates `skills-manifest.json`; prints "unchanged" and writes nothing when upstream did not move |
 | `node scripts/selftest-download.mjs` | Runs the real download and verification into a workspace-local `.cache-selftest` |
 
 ## Limits

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "repository": "dotnet/skills",
+  "commit": "bac663610e88e2dfa560f0b050d5c20f510cc9d9",
+  "directory": "plugins",
+  "exclude": [
+    ".claude-plugin",
+    ".codex-plugin"
+  ],
+  "license": "LICENSE",
+  "bytes": 3021864,
+  "files": 364,
+  "sha256": "d19753e617b09e4c0d63d958b7b382a7c3f2874714c0e2f80e6937bfb31e4c68",
+  "releasedAt": "2026-12-14T07:43:11.132Z"
+}

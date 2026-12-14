@@ -1,11 +1,17 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import test, { after } from 'node:test'
 import { PIN } from '../lib/pin.js'
 import { toManifest } from '../lib/manifest.js'
 import { acquireSource } from '../lib/source.js'
 
-process.env.DSH_HOME = join(process.env.TEMP ?? process.env.TMPDIR ?? '.', 'dsh-source-test')
+const HOME = join(process.cwd(), '.test-dsh')
+process.env.DSH_HOME = HOME
+
+after(async () => {
+  await rm(HOME, { recursive: true, force: true })
+})
 
 const NEXT = {
   ...PIN,
@@ -13,6 +19,18 @@ const NEXT = {
   sha256: 'a'.repeat(64),
   bytes: 3100000,
   files: 370,
+}
+
+const fakeFs = {
+  async exists(path) {
+    try {
+      await access(path)
+      return true
+    } catch {
+      return false
+    }
+  },
+  readFile: (path) => readFile(path, 'utf8'),
 }
 
 function fakeInstall(_pin, options) {
@@ -57,11 +75,11 @@ function fakeFetch(document, { fail = false } = {}) {
   }
 }
 
-function makeSource(key, { document, fail = false, interval = 60_000 } = {}) {
+function makeSource(key, { document, fail = false, interval = 60_000, config } = {}) {
   return acquireSource({
     key,
-    config: { source: { manifestUrl: 'https://example.test/skills-manifest.json', checkIntervalMs: interval } },
-    fs: { exists: async () => true },
+    config: config ?? { source: { manifestUrl: 'https://example.test/skills-manifest.json', checkIntervalMs: interval } },
+    fs: fakeFs,
     fetchImpl: fakeFetch(document, { fail }),
     acquireInstallImpl: fakeInstall,
   })
@@ -126,11 +144,11 @@ test('a failed or malformed check keeps the current commit and reports it', asyn
   }
 })
 
-test('without a manifest URL the source reports no-manifest and retries installs', async () => {
+test('without a channel the source reports no-manifest and retries installs', async () => {
   const source = acquireSource({
     key: 'update-5',
     config: {},
-    fs: { exists: async () => true },
+    fs: fakeFs,
     fetchImpl: fakeFetch({}),
     acquireInstallImpl: fakeInstall,
   })
@@ -141,5 +159,41 @@ test('without a manifest URL the source reports no-manifest and retries installs
     assert.equal(source.snapshot.origin, 'bundled')
   } finally {
     source.release()
+  }
+})
+
+test('a local manifest file is a first-class channel', async () => {
+  await mkdir(HOME, { recursive: true })
+  const file = join(HOME, 'local-manifest.json')
+  await writeFile(file, JSON.stringify(toManifest(NEXT)), 'utf8')
+  const source = makeSource('update-6', { config: { source: { manifestPath: file } } })
+  try {
+    const result = await source.check({ force: true })
+    assert.equal(result.result, 'updated')
+    assert.ok(source.directory.endsWith(NEXT.sha256.slice(0, 16)))
+    assert.match(source.snapshot.manifestUrl, /^file:/)
+  } finally {
+    source.release()
+  }
+})
+
+test('a row may declare the channel after the source already exists', async () => {
+  const fetchImpl = fakeFetch(toManifest(PIN))
+  const first = acquireSource({ key: 'update-7', config: {}, fs: fakeFs, fetchImpl, acquireInstallImpl: fakeInstall })
+  const second = acquireSource({
+    key: 'update-7',
+    config: { source: { manifestUrl: 'https://example.test/late.json' } },
+    fs: fakeFs,
+    fetchImpl,
+    acquireInstallImpl: fakeInstall,
+  })
+  try {
+    assert.equal(first, second)
+    const result = await first.check({ force: true })
+    assert.equal(result.result, 'current')
+    assert.equal(first.snapshot.manifestUrl, 'https://example.test/late.json')
+  } finally {
+    first.release()
+    second.release()
   }
 })

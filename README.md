@@ -83,6 +83,11 @@ version, point a row at a manifest and let the scheduled workflow keep it curren
 manifest's digest is what keeps this safe: trusting the channel means trusting the repository that
 publishes it, not the network path.
 
+A machine can also drop a manifest at `$DSH_HOME/dotnet-skills.manifest.json` without editing any
+configuration; that file is read when neither `manifestUrl` nor `manifestPath` is set. The last
+check is recorded in `$DSH_HOME/cache/dsh-dotnet-agent-skills/state.json`, so the channel can be
+inspected without the Web UI.
+
 ## Configuration
 
 Every row accepts these keys in `cordis.patch.yml`:
@@ -94,6 +99,7 @@ Every row accepts these keys in `cordis.patch.yml`:
 | `mode` | `skills` | `index` registers one group skill whose body indexes the members |
 | `skillsDir` | — | Read an already downloaded directory instead of downloading |
 | `source.manifestUrl` | — | A `skills-manifest.json` URL to follow upstream without a new release |
+| `source.manifestPath` | — | A local `skills-manifest.json` file instead of a URL |
 | `source.checkIntervalMs` | `21600000` | Minimum gap between manifest checks (1 minute to 30 days) |
 | `source.mirrors` | `[]` | Archive prefixes tried before `https://codeload.github.com` |
 | `source.timeoutMs` | `120000` | Download timeout |
@@ -137,6 +143,7 @@ writes `pin.json`; commit it with the version bump. The downloader verifies what
 | `node scripts/generate.mjs` | Regenerates the group entries, locales, and icons after editing `lib/groups.js` |
 | `node scripts/pin.mjs --commit main` | Re-pins `dotnet/skills` |
 | `node scripts/manifest-ci.mjs` | Regenerates `skills-manifest.json`; prints "unchanged" and writes nothing when upstream did not move |
+| `node scripts/manifest-ci.mjs --from-pin` | Bootstraps the manifest from the bundled pin without network |
 | `node scripts/selftest-download.mjs` | Runs the real download and verification into a workspace-local `.cache-selftest` |
 
 ## Limits

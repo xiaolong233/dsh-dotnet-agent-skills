@@ -1,6 +1,6 @@
 {
   "name": "dsh-dotnet-agent-skills",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": false,
   "description": "The .NET team's agent skills for DeepSeek Harness, split into independently switchable groups and downloaded from dotnet/skills at a pinned commit.",
   "keywords": [
@@ -108,6 +108,8 @@
     "pin.json",
     "README.md",
     "README.zh-CN.md",
+    "CHANGELOG.md",
+    "CHANGELOG.zh-CN.md",
     "LICENSE",
     "NOTICE"
   ],

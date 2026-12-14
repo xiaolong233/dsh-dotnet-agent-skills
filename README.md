@@ -159,6 +159,24 @@ writes `pin.json`; commit it with the version bump. The downloader verifies what
 | `node scripts/manifest-ci.mjs --from-pin` | Bootstraps the manifest from the bundled pin without network |
 | `node scripts/selftest-download.mjs` | Runs the real download and verification into a workspace-local `.cache-selftest` |
 
+## Versioning
+
+The plugin version and the skill content are separate channels. The plugin follows semantic
+versioning:
+
+- **MAJOR** — a row id, config key, or the bundle patch contract changes incompatibly.
+- **MINOR** — a new group definition, MCP row, command, panel feature, or manifest field, or a
+  default that changes behavior.
+- **PATCH** — fixes, documentation, and a `pin.json` refresh that carries no code change.
+
+Rolling skill updates through `skills-manifest.json` never need a version bump: the manifest is
+the content channel, the version is the code channel. To release, raise `version` in
+`package.json`, add the matching `## [x.y.z]` section to `CHANGELOG.md`, commit, then tag
+`vX.Y.Z` and push the tag. The `release` workflow checks that the tag equals the package version,
+runs the checks, packs the tarball, creates a GitHub release, and publishes to npm only when the
+`NPM_TOKEN` secret is configured. `engines.dsh` tracks the running Harness version; raise it when
+a release depends on newer DSH APIs.
+
 ## Limits
 
 - The skill content is upstream's, unmodified. DeepSeek Harness caps each catalog description at

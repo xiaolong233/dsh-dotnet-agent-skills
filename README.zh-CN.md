@@ -146,6 +146,20 @@ node scripts/pin.mjs --commit main
 | `node scripts/manifest-ci.mjs --from-pin` | 不联网，从包内 pin 生成清单 |
 | `node scripts/selftest-download.mjs` | 在工作区内的 `.cache-selftest` 走一遍真实下载与校验 |
 
+## 版本号
+
+插件版本与技能内容是两条独立通道。插件遵循语义化版本：
+
+- **MAJOR**——行 id、配置键或 bundle 补丁契约发生不兼容变化；
+- **MINOR**——新增分组定义、MCP 行、命令、面板功能或清单字段，或改变行为的默认值；
+- **PATCH**——修复、文档，以及不含代码变更的 `pin.json` 刷新。
+
+通过 `skills-manifest.json` 的滚动技能更新从不需要改版本号：清单是内容通道，版本号是代码
+通道。发版时：改 `package.json` 的 `version`，在 `CHANGELOG.md` 加对应的 `## [x.y.z]` 小节，
+提交后打标签 `vX.Y.Z` 并推送；`release` 工作流会校验标签与包版本一致、跑检查、打包 tarball、
+创建 GitHub Release，并且只有在配置了 `NPM_TOKEN` secret 时才发布到 npm。`engines.dsh` 跟随
+运行的 Harness 版本，依赖更新的 DSH API 时再提高。
+
 ## 限制
 
 - 技能正文来自上游，未做任何改写。DeepSeek Harness 默认把每条目录描述截断到

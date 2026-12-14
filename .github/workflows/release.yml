@@ -1,0 +1,50 @@
+name: release
+
+# A tag push vX.Y.Z publishes the release. The tag must equal the package.json
+# version; the workflow verifies that, runs the checks, packs the tarball, and
+# creates a GitHub release. npm publishing happens only when the NPM_TOKEN
+# secret is configured.
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: The tag matches the package version
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "tag $GITHUB_REF_NAME does not match package.json version v$VERSION"
+            exit 1
+          fi
+      - name: Verify modules, patch, and exports
+        run: node scripts/check.mjs
+      - name: Unit tests
+        run: npm test
+      - name: Pack the tarball
+        run: npm pack
+      - name: Publish to npm when NPM_TOKEN is configured
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "NPM_TOKEN is not configured; skipping npm publish"
+            exit 0
+          fi
+          npm publish --provenance --access public
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" ./*.tgz --generate-notes --title "$GITHUB_REF_NAME"

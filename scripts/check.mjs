@@ -43,6 +43,15 @@ if (!/^\s*name:\s*'dsh-dotnet-agent-skills'\s*$/m.test(patch)) {
 }
 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pkg.version ?? '')) {
+  failures.push('package.json: version is not semver')
+}
+if (
+  existsSync(join(root, 'CHANGELOG.md')) &&
+  !readFileSync(join(root, 'CHANGELOG.md'), 'utf8').includes(`## [${pkg.version}]`)
+) {
+  failures.push(`CHANGELOG.md: no entry for the current version ${pkg.version}`)
+}
 if (!pkg.exports?.['./client']) failures.push('package.json: missing the ./client export')
 if (!pkg.dsh?.client) failures.push('package.json: missing the dsh.client manifest')
 if (pkg.exports?.['.'] !== './lib/ui-host.js') failures.push('package.json: the root export must be the host plugin')

@@ -177,6 +177,22 @@ runs the checks, packs the tarball, creates a GitHub release, and publishes to n
 `NPM_TOKEN` secret is configured. `engines.dsh` tracks the running Harness version; raise it when
 a release depends on newer DSH APIs.
 
+## Publishing to npm
+
+npm supports only Granular Access Tokens since November 2025 (Classic and Automation tokens were
+removed), and direct publishing with a granular token is scheduled to be removed in January 2027;
+prefer Trusted Publishing (OIDC) for the long term.
+
+- Token: npmjs.com → Access Tokens → Generate New Token, set Packages and scopes to
+  *Read and write (publish and stage)* for this package, then add the token as the repository
+  secret `NPM_TOKEN`. The release workflow publishes with `npm publish --provenance` when it is
+  present.
+- Trusted publishing (recommended): after the first publish, open the package on npmjs.com →
+  Settings → Trusted Publishing and add GitHub Actions (repository
+  `xiaolong233/dsh-dotnet-agent-skills`, workflow `release.yml`), then set the repository variable
+  `NPM_TRUSTED_PUBLISHING` to `true`. The workflow publishes through OIDC without `NPM_TOKEN`
+  (Node 24's npm 11.5.1 or later is required; the workflow already uses Node 24).
+
 ## Limits
 
 - The skill content is upstream's, unmodified. DeepSeek Harness caps each catalog description at

@@ -160,6 +160,19 @@ node scripts/pin.mjs --commit main
 创建 GitHub Release，并且只有在配置了 `NPM_TOKEN` secret 时才发布到 npm。`engines.dsh` 跟随
 运行的 Harness 版本，依赖更新的 DSH API 时再提高。
 
+## 发布到 npm
+
+npm 自 2025 年 11 月起只支持 **Granular Access Token**（Classic/Automation 令牌已移除），并且
+用 Granular 令牌直接发布的能力将于 2027 年 1 月移除，长期应改用 **Trusted Publishing (OIDC)**。
+
+- 方式一（令牌）：npmjs.com → Access Tokens → Generate New Token → 选择
+  **Packages and scopes** 为 *Read and write (publish and stage)*（仅发布新版本），复制令牌后加到
+  仓库 Secrets `NPM_TOKEN`。`release` 工作流会在有该 secret 时执行 `npm publish --provenance`。
+- 方式二（可信发布，推荐）：包首次发布后，在 npmjs.com 的包设置 → Trusted Publishing 添加
+  GitHub Actions（仓库 `xiaolong233/dsh-dotnet-agent-skills`，工作流 `release.yml`），在仓库
+  Variables 设置 `NPM_TRUSTED_PUBLISHING=true`，工作流即可在没有 `NPM_TOKEN` 的情况下用 OIDC
+  发布（需要 Node 24 自带的 npm 11.5.1+，工作流已使用）。
+
 ## 限制
 
 - 技能正文来自上游，未做任何改写。DeepSeek Harness 默认把每条目录描述截断到

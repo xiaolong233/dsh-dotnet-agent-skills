@@ -6,6 +6,13 @@
 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.2.1] - 2026-12-14
+
+### 修复
+
+- 发布工作流幂等：已存在的 GitHub Release 改为替换 tarball 而不是让流程失败；已发布到 npm 的版本会被跳过。
+- npm 发布文档更新为当前令牌模型（granular 令牌、staged 发布、trusted publishing）。
+
 ## [0.2.0] - 2026-12-14
 
 ### 新增

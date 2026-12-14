@@ -6,6 +6,15 @@ All notable changes to this plugin are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-12-14
+
+### Fixed
+
+- The release workflow is idempotent: an existing GitHub release gets its tarball replaced instead
+  of failing the run, and an npm version that is already published is skipped.
+- The npm publishing docs describe the current token model (granular tokens, staged publishing,
+  trusted publishing).
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

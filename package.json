@@ -16,11 +16,11 @@
   "author": "dsh-dotnet-agent-skills contributors",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/dsh-dotnet-agent-skills.git"
+    "url": "git+https://github.com/xiaolong233/dsh-dotnet-agent-skills.git"
   },
-  "homepage": "https://github.com/OWNER/dsh-dotnet-agent-skills#readme",
+  "homepage": "https://github.com/xiaolong233/dsh-dotnet-agent-skills#readme",
   "bugs": {
-    "url": "https://github.com/OWNER/dsh-dotnet-agent-skills/issues"
+    "url": "https://github.com/xiaolong233/dsh-dotnet-agent-skills/issues"
   },
   "engines": {
     "dsh": "^0.3.0-rc.1",

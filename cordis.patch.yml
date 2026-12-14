@@ -15,9 +15,15 @@
     # that are on.
     - id: dotnet-skills-ui
       name: 'dsh-dotnet-agent-skills'
+      config:
+        source:
+          manifestUrl: https://raw.githubusercontent.com/xiaolong233/dsh-dotnet-agent-skills/main/skills-manifest.json
 
     - id: dotnet-skills-dotnet
       name: 'dsh-dotnet-agent-skills/dotnet'
+      config:
+        source:
+          manifestUrl: https://raw.githubusercontent.com/xiaolong233/dsh-dotnet-agent-skills/main/skills-manifest.json
 
     - id: dotnet-skills-advanced
       name: 'dsh-dotnet-agent-skills/dotnet-advanced'

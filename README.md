@@ -75,7 +75,7 @@ version, point a row at a manifest and let the scheduled workflow keep it curren
   name: 'dsh-dotnet-agent-skills/dotnet'
   config:
     source:
-      manifestUrl: https://raw.githubusercontent.com/OWNER/dsh-dotnet-agent-skills/main/skills-manifest.json
+      manifestUrl: https://raw.githubusercontent.com/xiaolong233/dsh-dotnet-agent-skills/main/skills-manifest.json
       checkIntervalMs: 21600000
 ```
 

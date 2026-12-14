@@ -6,6 +6,18 @@
 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.2.2] - 2026-12-14
+
+### 修复
+
+- release job 现在运行在 GitHub 环境 `Default` 中，与 npm trusted publisher 的 Environment
+  name 一致；没有 `NPM_TOKEN` 时通过 OIDC 发布。上一轮跳过 npm 发布，是因为开关放在了 job
+  看不到的环境级变量里。
+
+### 变更
+
+- npm 发布不再依赖仓库变量；fork 想跳过发布可添加 secret `NPM_SKIP_PUBLISH=true`。
+
 ## [0.2.1] - 2026-12-14
 
 ### 修复

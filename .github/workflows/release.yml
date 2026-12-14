@@ -17,6 +17,9 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    # Must match the "Environment name" of the npm trusted publisher, otherwise
+    # npm rejects the OIDC token. A repository may keep protection rules here.
+    environment: Default
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,23 +39,24 @@ jobs:
         run: npm test
       - name: Pack the tarball
         run: npm pack
-      - name: Publish to npm when NPM_TOKEN or trusted publishing is configured
+      - name: Publish to npm through a token or trusted publishing
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_TRUSTED_PUBLISHING: ${{ vars.NPM_TRUSTED_PUBLISHING }}
+          NPM_SKIP_PUBLISH: ${{ secrets.NPM_SKIP_PUBLISH }}
         run: |
           VERSION="$(node -p "require('./package.json').version")"
           if npm view "dsh-dotnet-agent-skills@$VERSION" version >/dev/null 2>&1; then
             echo "dsh-dotnet-agent-skills@$VERSION is already on npm; skipping publish"
             exit 0
           fi
+          if [ "$NPM_SKIP_PUBLISH" = "true" ]; then
+            echo "NPM_SKIP_PUBLISH is true; skipping npm publish"
+            exit 0
+          fi
           if [ -n "$NODE_AUTH_TOKEN" ]; then
             echo "//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}" > "$HOME/.npmrc"
-          elif [ "$NPM_TRUSTED_PUBLISHING" = "true" ]; then
-            echo "publishing through npm trusted publishing (OIDC)"
           else
-            echo "no NPM_TOKEN and NPM_TRUSTED_PUBLISHING is not true; skipping npm publish"
-            exit 0
+            echo "no NPM_TOKEN; publishing through npm trusted publishing (OIDC)"
           fi
           npm publish --provenance --access public
       - name: Create or update the GitHub release

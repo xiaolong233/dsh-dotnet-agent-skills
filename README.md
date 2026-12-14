@@ -189,9 +189,10 @@ prefer Trusted Publishing (OIDC) for the long term.
   present.
 - Trusted publishing (recommended): after the first publish, open the package on npmjs.com →
   Settings → Trusted Publishing and add GitHub Actions (repository
-  `xiaolong233/dsh-dotnet-agent-skills`, workflow `release.yml`), then set the repository variable
-  `NPM_TRUSTED_PUBLISHING` to `true`. The workflow publishes through OIDC without `NPM_TOKEN`
-  (Node 24's npm 11.5.1 or later is required; the workflow already uses Node 24).
+  `xiaolong233/dsh-dotnet-agent-skills`, workflow `release.yml`, environment `Default`). Without
+  `NPM_TOKEN` the workflow publishes through OIDC; the GitHub environment and npm's environment
+  name must be the same. Node 24's npm 11.5.1 or later is required. A fork that should not publish
+  adds the secret `NPM_SKIP_PUBLISH=true`.
 
 ## Limits
 

@@ -6,6 +6,20 @@ All notable changes to this plugin are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.2] - 2026-12-14
+
+### Fixed
+
+- The release job now runs in the `Default` GitHub environment, matching the npm trusted
+  publisher's environment name, and publishes through OIDC whenever `NPM_TOKEN` is absent. The
+  earlier run skipped npm publishing because the toggle was an environment-scoped variable the job
+  could not see.
+
+### Changed
+
+- npm publishing no longer depends on a repository variable; `NPM_SKIP_PUBLISH=true` (a secret)
+  opts a fork out of publishing.
+
 ## [0.2.1] - 2026-12-14
 
 ### Fixed

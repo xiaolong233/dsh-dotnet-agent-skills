@@ -53,6 +53,17 @@ if (existsSync(join(root, 'skills-manifest.json'))) {
     failures.push(`skills-manifest.json: ${error instanceof Error ? error.message : String(error)}`)
   }
 }
+
+// Every locale's detail document must exist, so a translation cannot point at
+// a missing file.
+for (const name of readdirSync(join(root, 'locale'))) {
+  if (!name.endsWith('.json')) continue
+  const locale = JSON.parse(readFileSync(join(root, 'locale', name), 'utf8'))
+  const detail = locale.meta?.detail
+  if (typeof detail === 'string' && !existsSync(join(root, detail))) {
+    failures.push(`locale/${name}: detail document ${detail} does not exist`)
+  }
+}
 for (const group of GROUPS) {
   if (!pkg.exports?.[`./${group.id}`]) failures.push(`package.json: missing export for ${group.id}`)
   if (!pkg.exports?.[`./${group.id}/icon`]) failures.push(`package.json: missing icon export for ${group.id}`)

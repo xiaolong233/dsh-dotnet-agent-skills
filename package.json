@@ -107,6 +107,7 @@
     "cordis.patch.yml",
     "pin.json",
     "README.md",
+    "README.zh-CN.md",
     "LICENSE",
     "NOTICE"
   ],

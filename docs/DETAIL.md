@@ -41,7 +41,8 @@ The bundle declares a disabled MCP row for the upstream binlog tooling. Turn it 
   portable and are not part of this plugin.
 - Skill text is unmodified. Harness caps catalog descriptions at 500 characters by default, so long
   upstream descriptions can lose their trailing exclusion hints.
-- The pinned skills update only when the plugin version changes; there is no background refresh.
+- Without a manifest channel the pinned skills change only with a new plugin version; with
+  `source.manifestUrl` or the default manifest file they follow upstream as described above.
 
 Everything this page describes is implemented by the plugin. Upstream skill content belongs to the
 .NET Foundation and contributors and is licensed under MIT.

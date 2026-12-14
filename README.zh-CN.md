@@ -1,0 +1,149 @@
+# dsh-dotnet-agent-skills
+
+[English](README.md) | 中文
+
+把 [.NET 团队的智能体技能](https://github.com/dotnet/skills) 接入 DeepSeek Harness，拆成 16 个
+可独立开关的分组。默认只开启一个分组，因此每次会话只为真正需要的技能付出目录 token，而不是一次性
+加载全部 .NET 技能。
+
+本包不包含任何技能正文。首次加载时从 `dotnet/skills` 下载钉住的 commit，用字节数与 SHA-256 摘要
+校验，然后发布到 `$DSH_HOME/cache/dsh-dotnet-agent-skills/<profile>/skills-<digest>`。所有分组行
+共用这一份副本。
+
+## 安装
+
+在 Web 界面：**Plugins** → **Add plugin** → 选择本目录；或者用插件管理器（`install_bundle`）安装
+已发布的包。从本地目录安装会链接当前 checkout，因此对目录的修改会在下次 profile 重新组合时生效。
+
+默认只启用 `dotnet` 分组（5 个技能）。打开 **Plugins**，在 `.NET agent skills` 下按需开启其它
+分组；每一行都是独立插件、独立开关。
+
+## 分组
+
+| 行 | 技能数 | 覆盖范围 |
+|---|---|---|
+| `dotnet`（默认开） | 5 | C# 语言模式、重构、破坏性变更、MSBuild 基础、本地 SDK 配置 |
+| `dotnet-advanced` | 4 | 脚本、P/Invoke、NuGet 可信发布、向量化 |
+| `dotnet-ai` | 1 | AI/ML 技术选型、LLM、代理、RAG、MCP、ML.NET |
+| `dotnet-aspnetcore` | 2 | Web API、Blazor Server 迁移为 Web 应用 |
+| `dotnet-blazor` | 11 | 组件、交互性、数据流、认证、预渲染 |
+| `dotnet-data` | 2 | EF Core 查询优化、数据驱动应用 |
+| `dotnet-diag` | 7 | Trace、转储、崩溃符号化、微基准 |
+| `dotnet-maui` | 8 | 生命周期、导航、绑定、依赖注入、布局、主题 |
+| `dotnet-msbuild` | 21 | 构建失败、binlog、性能、Item 与 Property |
+| `dotnet-nuget` | 1 | 包管理、中央包管理（CPM） |
+| `dotnet-template-engine` | 6 | 模板发现、编写、校验 |
+| `dotnet-test` | 6 | 运行、筛选、覆盖率、可测试性、评审 |
+| `dotnet-test-migration` | 6 | MSTest、xUnit、NUnit、VSTest 迁移 |
+| `dotnet-upgrade` | 6 | .NET 版本迁移、可空引用、AOT、Thread.Abort |
+| `dotnet-winforms` | 1 | WinForms 项目、UI、绑定、无障碍 |
+| `dotnet11` | 2 | .NET 11 API 与语言特性 |
+
+被禁用的分组不会注册技能提供者，其技能随即从会话目录中消失。
+
+## 工作原理
+
+- 每一行向 `ctx.skills` 注册一个技能提供者。`list()` 只读取 `SKILL.md` 的 frontmatter；模型调用
+  `skill` 工具时 `get()` 才读取正文，因此完整内容不会提前进入上下文。
+- 最先加载的行启动一次下载，供所有行共用；之后再禁用某行不会触发新的下载。
+- 下载失败会让目录为空并记录警告，Harness 本身照常工作。`/dotnet-skills` 报告状态，
+  `/dotnet-skills update` 检查清单，`/dotnet-skills refresh` 重试失败的下载。
+- **插件页状态面板。** **Plugins** 中本包页面会显示 *Skill groups* 面板：钉住的 commit、缓存
+  目录、下载状态、已启用分组及技能数，以及重试按钮；分组开关就在其下方。
+
+## 不发版的滚动更新
+
+包内的 `pin.json` 是离线基线。若想不发布新版本就跟进上游，把某一行指向清单，让定时工作流保持清单
+最新：
+
+1. 本仓库随附 `skills-manifest.json`，记录上游 commit、字节数、文件数与 SHA-256。
+2. [`.github/workflows/refresh-manifest.yml`](<.github/workflows/refresh-manifest.yml>) 每天（也可
+   手动触发）从 `dotnet/skills` 的 main 重新生成该文件，只有上游 commit 或摘要变化时才提交。
+3. 配置了 `config.source.manifestUrl` 的行会在后台检查清单。发现更新的 commit 后，下载、按清单
+   摘要校验、发布到独立缓存目录，并以一次 catalog 刷新完成切换。检查失败或清单非法时保留当前
+   commit，并在 `/dotnet-skills` 中报告错误。
+
+```yaml
+- id: dotnet-skills-dotnet
+  name: 'dsh-dotnet-agent-skills/dotnet'
+  config:
+    source:
+      manifestUrl: https://raw.githubusercontent.com/xiaolong233/dsh-dotnet-agent-skills/main/skills-manifest.json
+      checkIntervalMs: 21600000
+```
+
+`/dotnet-skills update` 强制检查，`/dotnet-skills` 显示当前来源与 commit。清单里的摘要是安全性的
+关键：信任这条通道等于信任发布清单的仓库，而不是信任网络路径。
+
+也可以在**不改任何配置**的情况下，把清单放到 `$DSH_HOME/dotnet-skills.manifest.json`：当
+`manifestUrl` 与 `manifestPath` 都未设置时会读取该文件。最近一次检查记录在
+`$DSH_HOME/cache/dsh-dotnet-agent-skills/state.json`，无需 Web 界面也能排查。
+
+## 配置
+
+每个行都接受 `cordis.patch.yml` 中的这些键：
+
+| 键 | 默认值 | 含义 |
+|---|---|---|
+| `excludeSkills` | `[]` | 该分组要排除的技能名（精确匹配） |
+| `maxDescriptionChars` | `500` | 每条目录描述的上限（3–4000） |
+| `mode` | `skills` | 设为 `index` 时只注册一个分组技能，其正文索引组内成员 |
+| `skillsDir` | — | 直接读取已下载目录，不再下载 |
+| `source.manifestUrl` | — | `skills-manifest.json` 的 URL，用于不发版跟进上游 |
+| `source.manifestPath` | — | 本地 `skills-manifest.json` 文件，替代 URL |
+| `source.checkIntervalMs` | `21600000` | 两次清单检查的最小间隔（1 分钟–30 天） |
+| `source.mirrors` | `[]` | 在 `https://codeload.github.com` 之前尝试的归档前缀 |
+| `source.timeoutMs` | `120000` | 下载超时 |
+| `source.maxArchiveBytes` | `33554432` | 压缩归档大小上限 |
+
+示例：只开 Blazor 与 MAUI，并把描述压到 300 字符：
+
+```yaml
+- id: dotnet-skills-blazor
+  name: 'dsh-dotnet-agent-skills/dotnet-blazor'
+  config:
+    maxDescriptionChars: 300
+- id: dotnet-skills-maui
+  name: 'dsh-dotnet-agent-skills/dotnet-maui'
+  config:
+    maxDescriptionChars: 300
+```
+
+补丁已经插入了全部行；命中某行会**整体替换**其 `config`，因此要把需要的字段一并写全。
+
+### Binlog MCP 服务器
+
+补丁还声明了默认关闭的 `dotnet-skills-binlog-mcp`：它为上游 binlog 技能运行
+`dotnet dnx Microsoft.AITools.BinlogMcp`，需要 `PATH` 中有 .NET SDK 10 或更高版本。
+
+## 更新钉住的技能
+
+```
+node scripts/pin.mjs --commit main
+```
+
+会写入 `pin.json`，随版本号一起提交。下载器只认这个 pin 记录的摘要。
+
+## 开发
+
+| 命令 | 作用 |
+|---|---|
+| `node scripts/check.mjs` | 加载全部运行时模块，并交叉检查分组表、补丁与包导出 |
+| `npm test` | frontmatter 解析、摘要、provider、命令、面板路由与客户端注册的单测；`test/live-cache.test.mjs` 还会针对本机已下载缓存运行，无缓存时自动跳过 |
+| `node scripts/generate.mjs` | 修改 `lib/groups.js` 后重新生成分组入口、locale 与图标 |
+| `node scripts/pin.mjs --commit main` | 重新钉住 `dotnet/skills` |
+| `node scripts/manifest-ci.mjs` | 重新生成 `skills-manifest.json`；上游未变化时输出 “unchanged” 且不写文件 |
+| `node scripts/manifest-ci.mjs --from-pin` | 不联网，从包内 pin 生成清单 |
+| `node scripts/selftest-download.mjs` | 在工作区内的 `.cache-selftest` 走一遍真实下载与校验 |
+
+## 限制
+
+- 技能正文来自上游，未做任何改写。DeepSeek Harness 默认把每条目录描述截断到
+  `catalogDescriptionMaxLength`（500），而上游大多数描述更长，因此末尾诸如 “Do NOT use for…”
+  的排除说明可能被截掉。按项目开启分组，或使用 `mode: index`，可控制目录体积。
+- 上游的 `*.agent.md` 自定义代理与 Roslyn LSP 声明无法移植到 DeepSeek Harness，本插件不安装。
+- 会话进行中切换某个行会追加一条替换 catalog 的消息，建议跨会话切换。
+
+## 许可证
+
+插件：MIT。技能内容：MIT，版权归 .NET Foundation 及贡献者。详见 `NOTICE`。

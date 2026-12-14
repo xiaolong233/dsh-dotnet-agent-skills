@@ -1,5 +1,7 @@
 # dsh-dotnet-agent-skills
 
+English | [中文](README.zh-CN.md)
+
 The [.NET team's agent skills](https://github.com/dotnet/skills) for DeepSeek Harness, split into
 16 independently switchable groups. One group is on by default, so a session pays for the skills it
 actually needs instead of every .NET skill at once.

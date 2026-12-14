@@ -131,6 +131,14 @@ field you had set.
 The patch also declares `dotnet-skills-binlog-mcp`, disabled: it runs `dotnet dnx
 Microsoft.AITools.BinlogMcp` for the upstream binlog skills and needs the .NET SDK 10+ on `PATH`.
 
+### Microsoft Learn MCP server
+
+The upstream README points at the [Microsoft Learn MCP server](https://learn.microsoft.com/en-us/training/support/mcp)
+for current documentation and code samples. The patch declares `dotnet-skills-learn-mcp`, disabled,
+over streamable HTTP at `https://learn.microsoft.com/api/mcp`; it needs no account or key. A profile
+keeps one server per `serverName`, so disable any other Microsoft Learn server before turning this
+one on.
+
 ## Update the pinned skills
 
 ```

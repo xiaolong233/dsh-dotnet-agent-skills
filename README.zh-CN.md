@@ -119,6 +119,13 @@
 补丁还声明了默认关闭的 `dotnet-skills-binlog-mcp`：它为上游 binlog 技能运行
 `dotnet dnx Microsoft.AITools.BinlogMcp`，需要 `PATH` 中有 .NET SDK 10 或更高版本。
 
+### Microsoft Learn MCP 服务器
+
+上游 README 建议接入 [Microsoft Learn MCP 服务器](https://learn.microsoft.com/en-us/training/support/mcp)
+获取最新文档与代码示例。补丁声明了默认关闭的 `dotnet-skills-learn-mcp`，通过 streamable HTTP
+连接 `https://learn.microsoft.com/api/mcp`，不需要账号或密钥。同一 profile 内每个 `serverName`
+只能有一个服务器，因此启用本行前请先停用其它 Microsoft Learn 服务器。
+
 ## 更新钉住的技能
 
 ```

@@ -24,10 +24,13 @@
 token，因此按项目需要打开——性能排查用 `dotnet-diag`，构建问题用 `dotnet-msbuild`，UI 用
 `dotnet-blazor`——并尽量跨会话切换，而不是在会话中间切换。
 
-## 可选的 binlog MCP 服务器
+## 可选的 MCP 服务器
 
 本包声明了一条默认关闭的 MCP 行，对应上游的 binlog 工具。仅在 `PATH` 中有 .NET SDK 10 或更高
 版本时启用；首次使用时它会运行 `dotnet dnx Microsoft.AITools.BinlogMcp`。
+另外还声明了一条默认关闭的 Microsoft Learn MCP 服务器
+（`https://learn.microsoft.com/api/mcp`），不需要账号或密钥；同一 profile 内只应启用一个
+Microsoft Learn 服务器。
 
 ## 限制
 

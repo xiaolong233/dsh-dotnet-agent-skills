@@ -35,6 +35,9 @@ for (const group of GROUPS) {
   }
 }
 if (!patch.includes('dsh-mcp-manager/server')) failures.push('cordis.patch.yml: missing the binlog MCP row')
+if (!patch.includes('https://learn.microsoft.com/api/mcp')) {
+  failures.push('cordis.patch.yml: missing the Microsoft Learn MCP row')
+}
 if (!/^\s*name:\s*'dsh-dotnet-agent-skills'\s*$/m.test(patch)) {
   failures.push('cordis.patch.yml: missing the bare package-root row the dsh.client declaration attaches to')
 }

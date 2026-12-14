@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": ".NET 智能体技能",
+    "description": "把 .NET 团队的智能体技能拆成可独立开关的分组，按钉住的 commit 从 dotnet/skills 下载。",
+    "detail": "docs/DETAIL.md"
+  }
+}

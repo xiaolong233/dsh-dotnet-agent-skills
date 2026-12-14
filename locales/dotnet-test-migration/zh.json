@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "测试框架迁移",
+    "description": "把 MSTest、xUnit、NUnit 与 VSTest 迁移到当前框架与 Microsoft.Testing.Platform。 在会话技能目录中加入 6 个 .NET 技能。"
+  }
+}

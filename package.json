@@ -1,0 +1,117 @@
+{
+  "name": "dsh-dotnet-agent-skills",
+  "version": "0.1.0",
+  "private": false,
+  "description": "The .NET team's agent skills for DeepSeek Harness, split into independently switchable groups and downloaded from dotnet/skills at a pinned commit.",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dotnet",
+    "csharp",
+    "skills",
+    "agent-skills"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "author": "dsh-dotnet-agent-skills contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/dsh-dotnet-agent-skills.git"
+  },
+  "homepage": "https://github.com/OWNER/dsh-dotnet-agent-skills#readme",
+  "bugs": {
+    "url": "https://github.com/OWNER/dsh-dotnet-agent-skills/issues"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.1",
+    "node": ">=20"
+  },
+  "main": "./lib/group.js",
+  "exports": {
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./client": "./client.js",
+    "./ui": "./lib/ui-host.js",
+    "./dotnet": "./groups/dotnet.js",
+    "./dotnet/locale/*.json": "./locales/dotnet/*.json",
+    "./dotnet/icon": "./assets/icons/dotnet.svg",
+    "./dotnet-advanced": "./groups/dotnet-advanced.js",
+    "./dotnet-advanced/locale/*.json": "./locales/dotnet-advanced/*.json",
+    "./dotnet-advanced/icon": "./assets/icons/dotnet-advanced.svg",
+    "./dotnet-ai": "./groups/dotnet-ai.js",
+    "./dotnet-ai/locale/*.json": "./locales/dotnet-ai/*.json",
+    "./dotnet-ai/icon": "./assets/icons/dotnet-ai.svg",
+    "./dotnet-aspnetcore": "./groups/dotnet-aspnetcore.js",
+    "./dotnet-aspnetcore/locale/*.json": "./locales/dotnet-aspnetcore/*.json",
+    "./dotnet-aspnetcore/icon": "./assets/icons/dotnet-aspnetcore.svg",
+    "./dotnet-blazor": "./groups/dotnet-blazor.js",
+    "./dotnet-blazor/locale/*.json": "./locales/dotnet-blazor/*.json",
+    "./dotnet-blazor/icon": "./assets/icons/dotnet-blazor.svg",
+    "./dotnet-data": "./groups/dotnet-data.js",
+    "./dotnet-data/locale/*.json": "./locales/dotnet-data/*.json",
+    "./dotnet-data/icon": "./assets/icons/dotnet-data.svg",
+    "./dotnet-diag": "./groups/dotnet-diag.js",
+    "./dotnet-diag/locale/*.json": "./locales/dotnet-diag/*.json",
+    "./dotnet-diag/icon": "./assets/icons/dotnet-diag.svg",
+    "./dotnet-maui": "./groups/dotnet-maui.js",
+    "./dotnet-maui/locale/*.json": "./locales/dotnet-maui/*.json",
+    "./dotnet-maui/icon": "./assets/icons/dotnet-maui.svg",
+    "./dotnet-msbuild": "./groups/dotnet-msbuild.js",
+    "./dotnet-msbuild/locale/*.json": "./locales/dotnet-msbuild/*.json",
+    "./dotnet-msbuild/icon": "./assets/icons/dotnet-msbuild.svg",
+    "./dotnet-nuget": "./groups/dotnet-nuget.js",
+    "./dotnet-nuget/locale/*.json": "./locales/dotnet-nuget/*.json",
+    "./dotnet-nuget/icon": "./assets/icons/dotnet-nuget.svg",
+    "./dotnet-template-engine": "./groups/dotnet-template-engine.js",
+    "./dotnet-template-engine/locale/*.json": "./locales/dotnet-template-engine/*.json",
+    "./dotnet-template-engine/icon": "./assets/icons/dotnet-template-engine.svg",
+    "./dotnet-test": "./groups/dotnet-test.js",
+    "./dotnet-test/locale/*.json": "./locales/dotnet-test/*.json",
+    "./dotnet-test/icon": "./assets/icons/dotnet-test.svg",
+    "./dotnet-test-migration": "./groups/dotnet-test-migration.js",
+    "./dotnet-test-migration/locale/*.json": "./locales/dotnet-test-migration/*.json",
+    "./dotnet-test-migration/icon": "./assets/icons/dotnet-test-migration.svg",
+    "./dotnet-upgrade": "./groups/dotnet-upgrade.js",
+    "./dotnet-upgrade/locale/*.json": "./locales/dotnet-upgrade/*.json",
+    "./dotnet-upgrade/icon": "./assets/icons/dotnet-upgrade.svg",
+    "./dotnet-winforms": "./groups/dotnet-winforms.js",
+    "./dotnet-winforms/locale/*.json": "./locales/dotnet-winforms/*.json",
+    "./dotnet-winforms/icon": "./assets/icons/dotnet-winforms.svg",
+    "./dotnet11": "./groups/dotnet11.js",
+    "./dotnet11/locale/*.json": "./locales/dotnet11/*.json",
+    "./dotnet11/icon": "./assets/icons/dotnet11.svg"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-plugin-manager",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  },
+  "files": [
+    "client.js",
+    "lib",
+    "groups",
+    "locales",
+    "locale",
+    "assets",
+    "docs",
+    "cordis.patch.yml",
+    "pin.json",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "test": "node test/core.test.mjs && node test/client.test.mjs && node test/ui-host.test.mjs",
+    "check": "node scripts/check.mjs",
+    "pin": "node scripts/pin.mjs",
+    "generate": "node scripts/generate.mjs"
+  }
+}

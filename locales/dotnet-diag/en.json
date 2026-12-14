@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Diagnostics and performance",
+    "description": "Performance investigations, trace collection, dumps, crash symbolication, and microbenchmarking. Enables 7 .NET skills in the session catalog."
+  }
+}

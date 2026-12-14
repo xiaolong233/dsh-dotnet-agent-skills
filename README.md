@@ -1,0 +1,113 @@
+# dsh-dotnet-agent-skills
+
+The [.NET team's agent skills](https://github.com/dotnet/skills) for DeepSeek Harness, split into
+16 independently switchable groups. One group is on by default, so a session pays for the skills it
+actually needs instead of every .NET skill at once.
+
+The package ships no skill text. On the first load it downloads the pinned commit from
+`dotnet/skills`, verifies it against a byte count and SHA-256 digest, and publishes it under
+`$DSH_HOME/cache/dsh-dotnet-agent-skills/<profile>/skills-<digest>`. Every group row reads that one
+copy.
+
+## Install
+
+In the Web UI: **Plugins** → **Add plugin** → pick this directory, or install the published
+package with the plugin manager (`install_bundle`). Installing links a local checkout, so edits to
+this directory take effect at the next profile recomposition.
+
+Only the `dotnet` group (5 skills) is enabled by default. Open **Plugins** and switch on the groups
+you want under `.NET agent skills`; each row is its own plugin and its own toggle.
+
+## Groups
+
+| Row | Skills | Focus |
+|---|---|---|
+| `dotnet` (on) | 5 | C# language patterns, refactoring, breaking changes, MSBuild basics, local SDK setup |
+| `dotnet-advanced` | 4 | Scripts, P/Invoke, trusted NuGet publishing, vectorization |
+| `dotnet-ai` | 1 | AI/ML technology selection, LLMs, agents, RAG, MCP, ML.NET |
+| `dotnet-aspnetcore` | 2 | Web APIs, Blazor Server to web app |
+| `dotnet-blazor` | 11 | Components, interactivity, data flow, auth, prerendering |
+| `dotnet-data` | 2 | EF Core query optimization, data-driven apps |
+| `dotnet-diag` | 7 | Traces, dumps, crash symbolication, microbenchmarks |
+| `dotnet-maui` | 8 | Lifecycle, navigation, binding, DI, layout, theming |
+| `dotnet-msbuild` | 21 | Build failures, binlogs, performance, items and properties |
+| `dotnet-nuget` | 1 | Package management, Central Package Management |
+| `dotnet-template-engine` | 6 | Template discovery, authoring, validation |
+| `dotnet-test` | 6 | Running, filtering, coverage, testability, review |
+| `dotnet-test-migration` | 6 | MSTest, xUnit, NUnit, VSTest migrations |
+| `dotnet-upgrade` | 6 | .NET version migrations, nullable, AOT, thread abort |
+| `dotnet-winforms` | 1 | WinForms setup, UI, binding, accessibility |
+| `dotnet11` | 2 | .NET 11 APIs and language features |
+
+A disabled group registers no skill provider, so its skills disappear from the session catalog.
+
+## How it works
+
+- Each row registers one skill provider with `ctx.skills`. `list()` reads only each `SKILL.md`
+  frontmatter; `get()` reads the body when the model calls the `skill` tool, so the full text never
+  enters the context up front.
+- The first row to load starts one download for all rows. A row disabled later does not trigger
+  another download.
+- A failed download leaves the catalog empty and logs a warning; the harness keeps working.
+  `/dotnet-skills` reports the state and `/dotnet-skills refresh` retries.
+- **Plugin page panel.** The bundle's page under **Plugins** shows a *Skill groups* panel: the
+  pinned commit, the cache directory, the download state, the enabled groups with their skill
+  counts, and a retry button. The group switches stay right below it.
+
+## Configuration
+
+Every row accepts these keys in `cordis.patch.yml`:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `excludeSkills` | `[]` | Exact skill names this group omits |
+| `maxDescriptionChars` | `500` | Cap for each catalog description (3–4000) |
+| `mode` | `skills` | `index` registers one group skill whose body indexes the members |
+| `skillsDir` | — | Read an already downloaded directory instead of downloading |
+| `source.mirrors` | `[]` | Archive prefixes tried before `https://codeload.github.com` |
+| `source.timeoutMs` | `120000` | Download timeout |
+| `source.maxArchiveBytes` | `33554432` | Compressed archive limit |
+
+Example: put only the Blazor and MAUI groups on, capped at 300 characters each:
+
+```yaml
+- id: dotnet-skills-blazor
+  name: 'dsh-dotnet-agent-skills/dotnet-blazor'
+  config:
+    maxDescriptionChars: 300
+- id: dotnet-skills-maui
+  name: 'dsh-dotnet-agent-skills/dotnet-maui'
+  config:
+    maxDescriptionChars: 300
+```
+
+The patch inserts every row already; a row you target replaces its whole `config`, so restate any
+field you had set.
+
+### Binlog MCP server
+
+The patch also declares `dotnet-skills-binlog-mcp`, disabled: it runs `dotnet dnx
+Microsoft.AITools.BinlogMcp` for the upstream binlog skills and needs the .NET SDK 10+ on `PATH`.
+
+## Update the pinned skills
+
+```
+node scripts/pin.mjs --commit main
+```
+
+writes `pin.json`; commit it with the version bump. The downloader verifies whatever the pin says.
+
+## Limits
+
+- The skill content is upstream's, unmodified. DeepSeek Harness caps each catalog description at
+  `catalogDescriptionMaxLength` (500 by default), and most upstream descriptions are longer, so
+  trailing guidance such as "Do NOT use for…" can be truncated. Turn groups on per project, or use
+  `mode: index`, to keep the catalog small.
+- The upstream `*.agent.md` custom agents and the Roslyn LSP declaration are not portable to
+  DeepSeek Harness and are not installed by this plugin.
+- Switching a row mid-session appends one replacement catalog message. Prefer switching between
+  sessions.
+
+## License
+
+Plugin: MIT. Skill content: MIT, .NET Foundation and contributors. See `NOTICE`.

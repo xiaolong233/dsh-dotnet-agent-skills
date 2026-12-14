@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": ".NET upgrades",
+    "description": "Migrate across .NET versions, nullable references, AOT compatibility, and thread-abort removal. Enables 6 .NET skills in the session catalog."
+  }
+}

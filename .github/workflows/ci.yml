@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify modules, patch, and exports agree
+        run: node scripts/check.mjs
+      - name: Unit tests
+        run: npm test
+      - name: Packing keeps the runtime files
+        run: |
+          npm pack --dry-run --json > /tmp/pack.json
+          node -e "
+            const files = require('/tmp/pack.json')[0].files.map((file) => file.path)
+            const required = ['pin.json', 'cordis.patch.yml', 'lib/group.js', 'groups/dotnet.js', 'locales/dotnet/en.json', 'assets/icons/dotnet.svg', 'docs/DETAIL.md']
+            const missing = required.filter((path) => !files.includes(path))
+            if (missing.length) { console.error('missing from the package:', missing); process.exit(1) }
+          "
+      - name: Pin is complete
+        run: |
+          node -e "
+            const pin = require('./pin.json')
+            const required = ['repository', 'commit', 'directory', 'license', 'bytes', 'files', 'sha256']
+            const missing = required.filter((key) => pin[key] === undefined)
+            if (missing.length || !/^[0-9a-f]{40}$/.test(pin.commit) || !/^[0-9a-f]{64}$/.test(pin.sha256)) {
+              console.error('pin.json is malformed:', missing)
+              process.exit(1)
+            }
+          "

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": ".NET 升级",
+    "description": "跨 .NET 版本迁移、可空引用、AOT 兼容性与 Thread.Abort 移除。 在会话技能目录中加入 6 个 .NET 技能。"
+  }
+}

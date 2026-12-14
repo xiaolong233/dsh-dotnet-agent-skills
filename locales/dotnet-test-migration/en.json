@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Test migrations",
+    "description": "Migrate MSTest, xUnit, NUnit, and VSTest to current frameworks and Microsoft.Testing.Platform. Enables 6 .NET skills in the session catalog."
+  }
+}

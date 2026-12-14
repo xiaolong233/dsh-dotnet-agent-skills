@@ -1,0 +1,88 @@
+# dsh-dotnet-agent-skills: one Loader row per upstream group.
+#
+# Every row is its own plugin (a subpath of this package), so the Plugins page
+# switches each group independently and a disabled row removes exactly that
+# group from the session skill catalog. Only `dotnet` is on by default: the
+# full set costs roughly 11k catalog tokens per session, the core group about
+# 700. The binlog MCP row stays off because it needs the .NET SDK and the
+# prerelease `Microsoft.AITools.BinlogMcp` tool.
+- insert:
+    # The Web panel for the bundle's own page. Independent of every group row:
+    # it reports the shared download and the groups that are on.
+    - id: dotnet-skills-ui
+      name: 'dsh-dotnet-agent-skills/ui'
+
+    - id: dotnet-skills-dotnet
+      name: 'dsh-dotnet-agent-skills/dotnet'
+
+    - id: dotnet-skills-advanced
+      name: 'dsh-dotnet-agent-skills/dotnet-advanced'
+      disabled: true
+
+    - id: dotnet-skills-ai
+      name: 'dsh-dotnet-agent-skills/dotnet-ai'
+      disabled: true
+
+    - id: dotnet-skills-aspnetcore
+      name: 'dsh-dotnet-agent-skills/dotnet-aspnetcore'
+      disabled: true
+
+    - id: dotnet-skills-blazor
+      name: 'dsh-dotnet-agent-skills/dotnet-blazor'
+      disabled: true
+
+    - id: dotnet-skills-data
+      name: 'dsh-dotnet-agent-skills/dotnet-data'
+      disabled: true
+
+    - id: dotnet-skills-diag
+      name: 'dsh-dotnet-agent-skills/dotnet-diag'
+      disabled: true
+
+    - id: dotnet-skills-maui
+      name: 'dsh-dotnet-agent-skills/dotnet-maui'
+      disabled: true
+
+    - id: dotnet-skills-msbuild
+      name: 'dsh-dotnet-agent-skills/dotnet-msbuild'
+      disabled: true
+
+    - id: dotnet-skills-nuget
+      name: 'dsh-dotnet-agent-skills/dotnet-nuget'
+      disabled: true
+
+    - id: dotnet-skills-template-engine
+      name: 'dsh-dotnet-agent-skills/dotnet-template-engine'
+      disabled: true
+
+    - id: dotnet-skills-test
+      name: 'dsh-dotnet-agent-skills/dotnet-test'
+      disabled: true
+
+    - id: dotnet-skills-test-migration
+      name: 'dsh-dotnet-agent-skills/dotnet-test-migration'
+      disabled: true
+
+    - id: dotnet-skills-upgrade
+      name: 'dsh-dotnet-agent-skills/dotnet-upgrade'
+      disabled: true
+
+    - id: dotnet-skills-winforms
+      name: 'dsh-dotnet-agent-skills/dotnet-winforms'
+      disabled: true
+
+    - id: dotnet-skills-dotnet11
+      name: 'dsh-dotnet-agent-skills/dotnet11'
+      disabled: true
+
+    # Optional: the upstream dotnet-msbuild plugin's binlog MCP server. Needs
+    # `dotnet` on PATH (SDK 10+) and downloads the tool on first use.
+    - id: dotnet-skills-binlog-mcp
+      name: '@deepseek-ai/dsh-mcp-manager/server'
+      disabled: true
+      config:
+        serverName: dotnet-binlog
+        transport: stdio
+        command: dotnet
+        args: ['dnx', 'Microsoft.AITools.BinlogMcp', '--yes', '--prerelease']
+        toolLoading: on-demand

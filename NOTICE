@@ -1,0 +1,18 @@
+dsh-dotnet-agent-skills
+=======================
+
+This plugin is MIT licensed (see LICENSE).
+
+The skill instructions it downloads at run time are not part of this
+repository or package. They come from https://github.com/dotnet/skills and are
+licensed by the .NET Foundation and contributors under the MIT License:
+
+    The MIT License (MIT)
+    Copyright (c) .NET Foundation and Contributors
+
+Every download is verified against a pinned commit, byte count, and SHA-256
+digest before it is published to the local cache, and the upstream LICENSE
+file is kept beside the downloaded files.
+
+Upstream project: .NET Agent Skills, https://github.com/dotnet/skills
+Attribution: .NET Foundation and contributors.

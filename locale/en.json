@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": ".NET agent skills",
+    "description": "The .NET team's agent skills as independently switchable groups, downloaded from dotnet/skills at a pinned commit.",
+    "detail": "docs/DETAIL.md"
+  }
+}

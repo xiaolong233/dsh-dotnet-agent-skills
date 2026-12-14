@@ -134,10 +134,10 @@ Microsoft.AITools.BinlogMcp` for the upstream binlog skills and needs the .NET S
 ### Microsoft Learn MCP server
 
 The upstream README points at the [Microsoft Learn MCP server](https://learn.microsoft.com/en-us/training/support/mcp)
-for current documentation and code samples. The patch declares `dotnet-skills-learn-mcp`, disabled,
+for current documentation and code samples. The patch declares `dotnet-skills-learn-mcp`, enabled,
 over streamable HTTP at `https://learn.microsoft.com/api/mcp`; it needs no account or key. A profile
-keeps one server per `serverName`, so disable any other Microsoft Learn server before turning this
-one on.
+keeps one server per `serverName`, so switch this row off in Plugins when another Microsoft Learn
+server already serves the profile.
 
 ## Update the pinned skills
 

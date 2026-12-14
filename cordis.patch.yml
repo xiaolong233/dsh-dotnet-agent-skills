@@ -97,13 +97,12 @@
         args: ['dnx', 'Microsoft.AITools.BinlogMcp', '--yes', '--prerelease']
         toolLoading: on-demand
 
-    # Optional: the Microsoft Learn MCP server the upstream README recommends
-    # for current documentation and code samples. Streamable HTTP, no account
-    # or key. A profile keeps one server per `serverName`, so disable any other
-    # Microsoft Learn server before turning this on.
+    # The Microsoft Learn MCP server the upstream README recommends for current
+    # documentation and code samples. Streamable HTTP, no account or key.
+    # Enabled by default; switch it off in Plugins when another Microsoft Learn
+    # server already serves this profile.
     - id: dotnet-skills-learn-mcp
       name: '@deepseek-ai/dsh-mcp-manager/server'
-      disabled: true
       config:
         serverName: microsoft-learn
         transport: streamable-http

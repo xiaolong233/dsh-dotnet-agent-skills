@@ -34,8 +34,8 @@ prefer switching between sessions rather than mid-session.
 
 The bundle declares a disabled MCP row for the upstream binlog tooling. Turn it on only when the
 .NET SDK 10 or later is on `PATH`; it runs `dotnet dnx Microsoft.AITools.BinlogMcp` on first use.
-It also declares a disabled row for the Microsoft Learn MCP server
-(`https://learn.microsoft.com/api/mcp`), which needs no account or key; enable one Learn server per
+It also declares an enabled row for the Microsoft Learn MCP server
+(`https://learn.microsoft.com/api/mcp`), which needs no account or key; keep one Learn server per
 profile.
 
 ## Limitations

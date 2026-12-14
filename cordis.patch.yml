@@ -7,10 +7,14 @@
 # 700. The binlog MCP row stays off because it needs the .NET SDK and the
 # prerelease `Microsoft.AITools.BinlogMcp` tool.
 - insert:
-    # The Web panel for the bundle's own page. Independent of every group row:
-    # it reports the shared download and the groups that are on.
+    # The bundle's root row: the plain Cordis plugin behind the Web panel, and
+    # the row the `dsh.client` declaration attaches to. It must stay a bare
+    # package name, because the browser half's registration id is the package
+    # name; a subpath row would never load the client bundle. It is independent
+    # of every group row: the panel reports the shared download and the groups
+    # that are on.
     - id: dotnet-skills-ui
-      name: 'dsh-dotnet-agent-skills/ui'
+      name: 'dsh-dotnet-agent-skills'
 
     - id: dotnet-skills-dotnet
       name: 'dsh-dotnet-agent-skills/dotnet'

@@ -35,11 +35,15 @@ for (const group of GROUPS) {
   }
 }
 if (!patch.includes('dsh-mcp-manager/server')) failures.push('cordis.patch.yml: missing the binlog MCP row')
-if (!patch.includes('dsh-dotnet-agent-skills/ui')) failures.push('cordis.patch.yml: missing the Web panel row')
+if (!/^\s*name:\s*'dsh-dotnet-agent-skills'\s*$/m.test(patch)) {
+  failures.push('cordis.patch.yml: missing the bare package-root row the dsh.client declaration attaches to')
+}
 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 if (!pkg.exports?.['./client']) failures.push('package.json: missing the ./client export')
 if (!pkg.dsh?.client) failures.push('package.json: missing the dsh.client manifest')
+if (pkg.exports?.['.'] !== './lib/ui-host.js') failures.push('package.json: the root export must be the host plugin')
+if (pkg.exports?.['.'] !== pkg.main) failures.push('package.json: main and the root export must agree')
 for (const group of GROUPS) {
   if (!pkg.exports?.[`./${group.id}`]) failures.push(`package.json: missing export for ${group.id}`)
   if (!pkg.exports?.[`./${group.id}/icon`]) failures.push(`package.json: missing icon export for ${group.id}`)

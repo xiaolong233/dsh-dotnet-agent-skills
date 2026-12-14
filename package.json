@@ -26,11 +26,12 @@
     "dsh": "^0.3.0-rc.1",
     "node": ">=20"
   },
-  "main": "./lib/group.js",
+  "main": "./lib/ui-host.js",
   "exports": {
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
     "./client": "./client.js",
+    ".": "./lib/ui-host.js",
     "./ui": "./lib/ui-host.js",
     "./dotnet": "./groups/dotnet.js",
     "./dotnet/locale/*.json": "./locales/dotnet/*.json",

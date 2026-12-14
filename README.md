@@ -90,6 +90,9 @@ configuration; that file is read when neither `manifestUrl` nor `manifestPath` i
 check is recorded in `$DSH_HOME/cache/dsh-dotnet-agent-skills/state.json`, so the channel can be
 inspected without the Web UI.
 
+A running Host checks on its own at `source.checkIntervalMs`, and retries a failed check after
+15 minutes; no restart or row toggle is required.
+
 ## Configuration
 
 Every row accepts these keys in `cordis.patch.yml`:

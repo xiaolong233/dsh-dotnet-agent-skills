@@ -79,6 +79,9 @@
 `manifestUrl` 与 `manifestPath` 都未设置时会读取该文件。最近一次检查记录在
 `$DSH_HOME/cache/dsh-dotnet-agent-skills/state.json`，无需 Web 界面也能排查。
 
+运行中的 Harness 会按 `source.checkIntervalMs` 自行检查；检查失败后 15 分钟重试，无需重启或
+切换分组。
+
 ## 配置
 
 每个行都接受 `cordis.patch.yml` 中的这些键：

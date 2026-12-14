@@ -45,3 +45,5 @@ The bundle declares a disabled MCP row for the upstream binlog tooling. Turn it 
 
 Everything this page describes is implemented by the plugin. Upstream skill content belongs to the
 .NET Foundation and contributors and is licensed under MIT.
+
+The plugin itself is MIT licensed; see `LICENSE` and `NOTICE`.

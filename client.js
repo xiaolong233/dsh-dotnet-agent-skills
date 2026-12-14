@@ -280,7 +280,14 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots'],
       apply(ctx) {
-        const locale = typeof ctx.get === 'function' ? ctx.get('locale') : undefined
+        // `get` may be absent or reject an undeclared service; the panel works
+        // in English either way, so never let the lookup break activation.
+        let locale
+        try {
+          locale = typeof ctx.get === 'function' ? ctx.get('locale') : undefined
+        } catch {
+          locale = undefined
+        }
         const t = translateFactory(locale)
 
         ctx.slots.inject('plugins.detail.section', () =>

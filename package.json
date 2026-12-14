@@ -109,7 +109,7 @@
     "NOTICE"
   ],
   "scripts": {
-    "test": "node test/core.test.mjs && node test/client.test.mjs && node test/ui-host.test.mjs",
+    "test": "node test/core.test.mjs && node test/client.test.mjs && node test/command.test.mjs && node test/ui-host.test.mjs && node test/live-cache.test.mjs",
     "check": "node scripts/check.mjs",
     "pin": "node scripts/pin.mjs",
     "generate": "node scripts/generate.mjs"

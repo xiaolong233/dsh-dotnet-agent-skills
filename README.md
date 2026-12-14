@@ -97,6 +97,16 @@ node scripts/pin.mjs --commit main
 
 writes `pin.json`; commit it with the version bump. The downloader verifies whatever the pin says.
 
+## Development
+
+| Command | What it does |
+|---|---|
+| `node scripts/check.mjs` | Loads every runtime module and cross-checks the group table, the bundle patch, and the package exports |
+| `npm test` | Unit tests for the frontmatter parser, digest, provider, command, panel routes, and client registration; `test/live-cache.test.mjs` also runs against this machine's downloaded cache and skips when there is none |
+| `node scripts/generate.mjs` | Regenerates the group entries, locales, and icons after editing `lib/groups.js` |
+| `node scripts/pin.mjs --commit main` | Re-pins `dotnet/skills` |
+| `node scripts/selftest-download.mjs` | Runs the real download and verification into a workspace-local `.cache-selftest` |
+
 ## Limits
 
 - The skill content is upstream's, unmodified. DeepSeek Harness caps each catalog description at
